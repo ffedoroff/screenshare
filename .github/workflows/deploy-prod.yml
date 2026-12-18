@@ -105,6 +105,11 @@ jobs:
           mv pages-dist/static/index.html pages-dist/static/room.html pages-dist/ 2>/dev/null || cp static/index.html static/room.html pages-dist/
           # SPA room route: /r/<id> serves room.html (rewrite, not redirect).
           printf '/r/* /room 200\n' > pages-dist/_redirects   # target without .html: otherwise Pages' own pretty-URL handling gives a 308 and loses the path
+          # Crawlers: the landing is open to everyone, room links are private (the id is the only key), so
+          # /r/ stays out of search. 404.html makes Pages answer unknown paths with 404 instead of the
+          # landing with 200; /r/* is unaffected, the rewrite above runs first.
+          printf 'User-agent: *\nAllow: /\nDisallow: /r/\n' > pages-dist/robots.txt
+          printf '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>404</title><link rel="stylesheet" href="/static/style.css"></head><body class="page-landing"><main class="landing-page"><div class="landing-card"><h1>404</h1><p><a href="/">Create a room</a></p></div></main></body></html>\n' > pages-dist/404.html
           # S2: the Pages build talks to a separate API host — the same-origin default
           # from the repo (static/config.js: window.API_BASE = location.origin)
           # doesn't work here, the frontend and API are now on different domains (see
